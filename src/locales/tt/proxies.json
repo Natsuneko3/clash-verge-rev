@@ -24,6 +24,9 @@
       "select": "Select Rules"
     },
     "labels": {
+      "urlTest": "Иң тиз",
+      "fallback": "Запас",
+      "fixed": "Беркетелгән",
       "proxyCount": "Proxy Count",
       "delayCheckReset": "Беркетелгәнне гамәлдән чыгару өчен задержканы тикшерү",
       "nodeCount": "{{count}} төен"

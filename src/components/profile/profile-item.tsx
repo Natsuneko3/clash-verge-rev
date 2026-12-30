@@ -639,7 +639,19 @@ const ProfileItemBase = (props: ProfileItemProps) => {
   return (
     <Box ref={setElement} sx={{ position: 'relative', borderRadius: '8px' }}>
       <ProfileBox
-        aria-selected={selected}
+        role="button"
+        tabIndex={0}
+        aria-pressed={selected}
+        aria-disabled={activating}
+        onKeyDown={(event) => {
+          if (
+            event.target !== event.currentTarget ||
+            (event.key !== 'Enter' && event.key !== ' ')
+          )
+            return
+          event.preventDefault()
+          if (!activating) onSelect(id, false)
+        }}
         onClick={(e) => {
           if (activating) {
             e.preventDefault()
@@ -718,8 +730,10 @@ const ProfileItemBase = (props: ProfileItemProps) => {
 
             <Typography
               sx={{
-                width: batchMode ? 'calc(100% - 56px)' : 'calc(100% - 36px)',
-                fontSize: '18px',
+                minWidth: 0,
+                flex: 1,
+                pr: hasUrl ? 4 : 0,
+                fontSize: '16px',
                 fontWeight: '600',
                 lineHeight: '26px',
               }}
@@ -729,6 +743,9 @@ const ProfileItemBase = (props: ProfileItemProps) => {
               title={name!}
             >
               {name}
+              {selected && (
+                <span className="focus-active">{t('layout.focus.active')}</span>
+              )}
             </Typography>
           </Box>
 
@@ -739,7 +756,7 @@ const ProfileItemBase = (props: ProfileItemProps) => {
                 position: 'absolute',
                 p: '3px',
                 top: -1,
-                right: -5,
+                right: 0,
                 animation: loading ? `1s linear infinite ${round}` : 'none',
               }}
               size="small"
@@ -757,68 +774,72 @@ const ProfileItemBase = (props: ProfileItemProps) => {
             </IconButton>
           )}
         </Box>
-        <Box sx={boxStyle}>
-          {
-            <>
-              {description ? (
-                <Typography
-                  noWrap
-                  title={description}
-                  sx={{ fontSize: '14px' }}
-                >
-                  {description}
-                </Typography>
-              ) : (
-                hasUrl && (
+        {(description || hasUrl) && (
+          <Box sx={boxStyle}>
+            {
+              <>
+                {description ? (
                   <Typography
                     noWrap
-                    title={`${t('shared.labels.from')} ${from}`}
+                    title={description}
+                    sx={{ fontSize: '14px' }}
                   >
-                    {from}
+                    {description}
                   </Typography>
-                )
-              )}
-              {hasUrl && (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    ml: 'auto',
-                  }}
-                >
-                  <Typography
-                    noWrap
-                    component="span"
-                    title={
-                      showNextUpdate
-                        ? t('profiles.components.profileItem.tooltips.showLast')
-                        : `${t('shared.labels.updateTime')}: ${parseExpire(updated!)}\n${t('profiles.components.profileItem.tooltips.showNext')}`
-                    }
+                ) : (
+                  hasUrl && (
+                    <Typography
+                      noWrap
+                      title={`${t('shared.labels.from')} ${from}`}
+                    >
+                      {from}
+                    </Typography>
+                  )
+                )}
+                {hasUrl && (
+                  <Box
                     sx={{
-                      fontSize: 14,
-                      textAlign: 'right',
-                      cursor: 'pointer',
-                      display: 'inline-block',
-                      borderBottom: '1px dashed transparent',
-                      transition: 'all 0.2s',
-                      '&:hover': {
-                        borderBottomColor: 'primary.main',
-                        color: 'primary.main',
-                      },
+                      display: 'flex',
+                      justifyContent: 'flex-end',
+                      ml: 'auto',
                     }}
-                    onClick={toggleUpdateTimeDisplay}
                   >
-                    {showNextUpdate
-                      ? nextUpdateTime
-                      : updated! > 0
-                        ? dayjs(updated! * 1000).fromNow()
-                        : ''}
-                  </Typography>
-                </Box>
-              )}
-            </>
-          }
-        </Box>
+                    <Typography
+                      noWrap
+                      component="span"
+                      title={
+                        showNextUpdate
+                          ? t(
+                              'profiles.components.profileItem.tooltips.showLast',
+                            )
+                          : `${t('shared.labels.updateTime')}: ${parseExpire(updated!)}\n${t('profiles.components.profileItem.tooltips.showNext')}`
+                      }
+                      sx={{
+                        fontSize: 14,
+                        textAlign: 'right',
+                        cursor: 'pointer',
+                        display: 'inline-block',
+                        borderBottom: '1px dashed transparent',
+                        transition: 'all 0.2s',
+                        '&:hover': {
+                          borderBottomColor: 'primary.main',
+                          color: 'primary.main',
+                        },
+                      }}
+                      onClick={toggleUpdateTimeDisplay}
+                    >
+                      {showNextUpdate
+                        ? nextUpdateTime
+                        : updated! > 0
+                          ? dayjs(updated! * 1000).fromNow()
+                          : ''}
+                    </Typography>
+                  </Box>
+                )}
+              </>
+            }
+          </Box>
+        )}
         {hasExtra ? (
           <Box sx={{ ...boxStyle, fontSize: 14 }}>
             <span title={t('shared.labels.usedTotal')}>

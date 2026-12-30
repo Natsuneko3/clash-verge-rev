@@ -61,16 +61,6 @@ const LazyIpInfoCard = lazy(preloadIpInfoCard)
 const LazyClashInfoCard = lazy(preloadClashInfoCard)
 const LazySystemInfoCard = lazy(preloadSystemInfoCard)
 
-// Used by bootstrap to initiate optional card imports without blocking render.
-// eslint-disable-next-line react-refresh/only-export-components
-export const preloadHomePageCards = () =>
-  Promise.all([
-    preloadTestCard().catch(() => {}),
-    preloadIpInfoCard().catch(() => {}),
-    preloadClashInfoCard().catch(() => {}),
-    preloadSystemInfoCard().catch(() => {}),
-  ])
-
 interface HomeCardsSettings {
   profile: boolean
   proxy: boolean
@@ -315,7 +305,7 @@ const HomePage = () => {
   )
   return (
     <BasePage
-      title={t('home.page.title')}
+      title={t('layout.focus.details')}
       contentStyle={{ padding: 2 }}
       header={
         <Box sx={{ display: 'flex', alignItems: 'center' }}>

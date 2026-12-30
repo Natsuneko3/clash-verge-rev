@@ -6,7 +6,7 @@ export const switchChangeValue = (_event: unknown, value: boolean): boolean =>
 
 export const Switch = styled((props: SwitchProps) => (
   <MuiSwitch
-    focusVisibleClassName=".Mui-focusVisible"
+    focusVisibleClassName="Mui-focusVisible"
     disableRipple
     {...props}
   />
@@ -32,8 +32,8 @@ export const Switch = styled((props: SwitchProps) => (
       },
     },
     '&.Mui-focusVisible .MuiSwitch-thumb': {
-      color: '#33cf4d',
-      border: '6px solid #fff',
+      outline: `2px solid ${theme.palette.text.primary}`,
+      outlineOffset: -3,
     },
     '&.Mui-disabled .MuiSwitch-thumb': {
       color:
@@ -52,7 +52,7 @@ export const Switch = styled((props: SwitchProps) => (
   },
   '& .MuiSwitch-track': {
     borderRadius: 26 / 2,
-    backgroundColor: theme.palette.mode === 'light' ? '#BBBBBB' : '#39393D',
+    backgroundColor: theme.palette.mode === 'light' ? '#858990' : '#676c76',
     opacity: 1,
     transition: theme.transitions.create(['background-color'], {
       duration: 500,

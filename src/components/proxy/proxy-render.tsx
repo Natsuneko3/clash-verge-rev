@@ -20,9 +20,9 @@ import { useTranslation } from 'react-i18next'
 import { useIconCache } from '@/hooks/use-icon-cache'
 import { useVerge } from '@/hooks/use-verge'
 import type { ProxyChain_Serialize as SavedChain } from '@/services/bindings'
-import { useThemeMode } from '@/services/states'
 import { isChainActive, type ResolvedProxyMember } from '@/types/proxy-view'
 
+import { groupStrategy } from './group-strategy'
 import { ProxyGroupHeaderBlock } from './proxy-group-header-block'
 import { ProxyGroupTools } from './proxy-group-tools'
 import { ProxyHead } from './proxy-head'
@@ -63,9 +63,7 @@ const ProxyGroupHeader = (props: RenderProps) => {
   const enable_group_icon = verge?.enable_group_icon ?? true
   const toolsOnLeft = verge?.proxy_group_tools_position === 'left'
   const headerId = useId()
-  const mode = useThemeMode()
-  const isDark = mode === 'dark'
-  const itembackgroundcolor = isDark ? '#282A36' : '#ffffff'
+  const strategy = groupStrategy(group)
   const iconCachePath = useIconCache({
     icon: group.icon,
     cacheKey: group.name.replaceAll(' ', ''),
@@ -77,7 +75,11 @@ const ProxyGroupHeader = (props: RenderProps) => {
       key="name"
       group={headerId}
       block="name"
-      sx={{ flex: '0 1 auto', mr: toolsOnLeft ? 1 : 0 }}
+      sx={{
+        flex: '1 1 auto',
+        mr: toolsOnLeft ? 1 : 0,
+        '@media (max-width: 800px)': { order: 0, flex: '1 1 0%' },
+      }}
     >
       {enable_group_icon && group.icon?.trim().startsWith('http') && (
         <img
@@ -137,8 +139,13 @@ const ProxyGroupHeader = (props: RenderProps) => {
                 textOverflow: 'ellipsis',
               }}
             >
-              <StyledTypeBox>{group.type}</StyledTypeBox>
-              <StyledSubtitle sx={{ color: 'text.secondary' }}>
+              <StyledTypeBox title={group.type}>
+                {strategy ? t(strategy) : group.type}
+              </StyledTypeBox>
+              <StyledSubtitle
+                title={group.now}
+                sx={{ color: 'text.secondary' }}
+              >
                 {chainActive ? chain.nodes.join(' → ') : group.now}
               </StyledSubtitle>
             </Box>
@@ -187,7 +194,8 @@ const ProxyGroupHeader = (props: RenderProps) => {
       group={headerId}
       block="tools"
       sx={{
-        flex: '1 1 auto',
+        flex: headState?.textState ? '1 0 55%' : '0 0 auto',
+        '@media (max-width: 800px)': { order: 2, flex: '0 0 100%', mr: 0 },
         justifyContent: toolsOnLeft ? 'start' : 'end',
         mr: toolsOnLeft ? 2 : 0,
       }}
@@ -210,16 +218,18 @@ const ProxyGroupHeader = (props: RenderProps) => {
     <div style={{ padding: '4px 8px' }}>
       <ListItemButton
         dense
+        aria-expanded={!!headState?.open}
         sx={{
+          '&:hover': { boxShadow: 'inset 0 0 0 1px var(--primary-main)' },
           boxShadow:
             stickyed && headState?.open
               ? '0 4px 8px rgba(0, 0, 0, 0.2) !important'
               : undefined,
         }}
         style={{
-          background: itembackgroundcolor,
+          background: 'var(--surface)',
           height: '100%',
-          borderRadius: '8px',
+          borderRadius: '12px',
         }}
         onClick={() => {
           if (headState?.open) {
@@ -229,7 +239,17 @@ const ProxyGroupHeader = (props: RenderProps) => {
         }}
       >
         <Box sx={{ width: '100%' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              width: '100%',
+              '@media (max-width: 800px)': {
+                flexWrap: 'wrap',
+                '& > svg': { order: 1 },
+              },
+            }}
+          >
             {toolsOnLeft ? toolsBlock : nameBlock}
             {toolsOnLeft ? nameBlock : toolsBlock}
             {headState?.open ? <ExpandLessRounded /> : <ExpandMoreRounded />}
@@ -322,7 +342,7 @@ export const ProxyRender = memo(function ProxyRender(props: RenderProps) {
           my: 0.5,
           gap: 1,
           px: 2,
-          gridTemplateColumns: `repeat(${item.col! || 2}, 1fr)`,
+          gridTemplateColumns: `repeat(${item.col! || 2}, minmax(0, 1fr))`,
         }}
       >
         {memberColItemsMemo}
@@ -335,7 +355,7 @@ export const ProxyRender = memo(function ProxyRender(props: RenderProps) {
 
 const StyledPrimary = styled('span')`
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.5;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -344,18 +364,17 @@ const StyledPrimary = styled('span')`
 const StyledSubtitle = styled('span')`
   font-size: 13px;
   overflow: hidden;
-  color: text.secondary;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 `
 
 const StyledTypeBox = styled(Box)(({ theme }) => ({
   display: 'inline-block',
-  border: '1px solid #ccc',
-  borderColor: alpha(theme.palette.primary.main, 0.5),
-  color: alpha(theme.palette.primary.main, 0.8),
-  borderRadius: 4,
-  fontSize: 10,
+  backgroundColor: alpha(theme.palette.primary.main, 0.08),
+  color: 'var(--ink)',
+  borderRadius: 6,
+  fontSize: 12,
   padding: '0 4px',
   lineHeight: 1.5,
   marginRight: '8px',

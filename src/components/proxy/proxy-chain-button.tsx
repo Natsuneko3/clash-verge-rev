@@ -27,7 +27,7 @@ import { useProxiesData } from '@/providers/app-data-context'
 import type { ChainAction } from '@/services/bindings'
 import { setProxyChain } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
-import { chainDraftKey, isChainActive } from '@/types/proxy-view'
+import { chainDraftKey, isChainActive, visibleChains } from '@/types/proxy-view'
 
 interface Props {
   profile?: IProfileItem
@@ -43,12 +43,15 @@ export function ProxyChainButton({
   onOpenGroup,
 }: Props) {
   const { t } = useTranslation()
-  const { proxyView } = useProxiesData()
+  const { proxyView, hiddenGroups } = useProxiesData()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const [pending, setPending] = useState(false)
   const [toClear, setToClear] = useState<string[]>([])
-  const chains = profile?.proxy_chains
+  const chains = useMemo(
+    () => visibleChains(profile?.proxy_chains, hiddenGroups),
+    [profile?.proxy_chains, hiddenGroups],
+  )
   const entries = useMemo(() => {
     if (!chains || !proxyView) return []
     const groups = new Map(proxyView.groups.map((group) => [group.name, group]))

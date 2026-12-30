@@ -33,14 +33,16 @@ interface Props {
 const Widget = styled(Box)(() => ({
   padding: '3px 6px',
   fontSize: 14,
-  borderRadius: '4px',
+  borderRadius: '8px',
+  whiteSpace: 'nowrap',
+  backgroundColor: 'var(--background-color)',
 }))
 
 const TypeBox = styled('span')(({ theme }) => ({
   display: 'inline-block',
   border: '1px solid #ccc',
   borderColor: alpha(theme.palette.text.secondary, 0.36),
-  color: alpha(theme.palette.text.secondary, 0.42),
+  color: theme.palette.text.secondary,
   borderRadius: 4,
   fontSize: 10,
   marginRight: '4px',
@@ -70,10 +72,10 @@ export const ProxyItem = (props: Props) => {
         selected={!unresolved && selected}
         onClick={unresolved ? undefined : () => onClick?.(member)}
         sx={[
-          { borderRadius: 1 },
-          ({ palette: { mode, primary } }) => {
-            const bgcolor = mode === 'light' ? '#ffffff' : '#24252f'
-            const selectColor = mode === 'light' ? primary.main : primary.light
+          { borderRadius: 2.5 },
+          ({ palette: { primary } }) => {
+            const bgcolor = 'var(--surface)'
+            const selectColor = primary.main
             const showDelay = delayValue > 0
 
             return {
@@ -81,13 +83,8 @@ export const ProxyItem = (props: Props) => {
               '&:hover .the-delay': { display: showDelay ? 'block' : 'none' },
               '&:hover .the-icon': { display: 'none' },
               '&.Mui-selected': {
-                width: `calc(100% + 3px)`,
-                marginLeft: `-3px`,
-                borderLeft: `3px solid ${selectColor}`,
-                bgcolor:
-                  mode === 'light'
-                    ? alpha(primary.main, 0.15)
-                    : alpha(primary.main, 0.35),
+                boxShadow: `inset 0 0 0 1.5px ${selectColor}`,
+                bgcolor: alpha(primary.main, 0.09),
               },
               backgroundColor: bgcolor,
               marginBottom: '8px',
@@ -98,6 +95,16 @@ export const ProxyItem = (props: Props) => {
       >
         <ListItemText
           title={name}
+          slotProps={{
+            secondary: {
+              component: 'div',
+              sx: {
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              },
+            },
+          }}
           secondary={
             <>
               <Box

@@ -24,6 +24,9 @@
       "select": "Kural Seç"
     },
     "labels": {
+      "urlTest": "En hızlı",
+      "fallback": "Yedek",
+      "fixed": "Sabit",
       "proxyCount": "Vekil Sayısı",
       "delayCheckReset": "Sabit iptali için gecikme kontrolü",
       "nodeCount": "{{count}} düğüm"

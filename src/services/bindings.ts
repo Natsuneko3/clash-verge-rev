@@ -78,6 +78,12 @@ export const commands = {
   getRuntimeConfig: () =>
     __TAURI_INVOKE<YamlMapping | null>('get_runtime_config'),
   getProxyView: () => __TAURI_INVOKE<ProxyViewV1_Serialize>('get_proxy_view'),
+  tsubasaStatus: () =>
+    __TAURI_INVOKE<TsubasaStatus_Serialize>('tsubasa_status'),
+  tsubasaChoose: (client: boolean) =>
+    __TAURI_INVOKE<null>('tsubasa_choose', { client }),
+  tsubasaToggle: (enabled: boolean) =>
+    __TAURI_INVOKE<null>('tsubasa_toggle', { enabled }),
   getRuntimeYaml: () => __TAURI_INVOKE<string>('get_runtime_yaml'),
   getRuntimeLogs: () => __TAURI_INVOKE<RuntimeLogs>('get_runtime_logs'),
   invokeUwpTool: () => __TAURI_INVOKE<null>('invoke_uwp_tool'),
@@ -667,6 +673,8 @@ export type PendingFailure = {
   sequence: number
 }
 
+export type Phase = 'off' | 'starting' | 'ready' | 'stopping' | 'failed'
+
 export type PlatformVergeFields =
   | PlatformVergeFields_Serialize
   | PlatformVergeFields_Deserialize
@@ -1123,6 +1131,22 @@ export type TailscaleSettings_Serialize = {
 export type ToggleableProxyPort = {
   enabled: boolean
   port: number
+}
+
+export type TsubasaStatus = TsubasaStatus_Serialize | TsubasaStatus_Deserialize
+
+export type TsubasaStatus_Deserialize = {
+  phase: Phase
+  client?: string | null
+  config?: string | null
+  reducedTransparency: boolean
+}
+
+export type TsubasaStatus_Serialize = {
+  phase: Phase
+  client: string | null
+  config: string | null
+  reducedTransparency: boolean
 }
 
 export type UnlockItem = UnlockItem_Serialize | UnlockItem_Deserialize

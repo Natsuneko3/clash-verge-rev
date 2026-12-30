@@ -271,3 +271,49 @@ export function rebindMemberOccurrence(
 
   return undefined
 }
+
+export const hiddenGroupNames = (view: ProxyViewV1) => {
+  const hidden = new Set(
+    view.groups.filter((group) => group.hidden).map((group) => group.name),
+  )
+  if (view.global?.hidden) hidden.add(view.global.name)
+  return hidden
+}
+
+export function visibleChains(
+  chains: IProfileItem['proxy_chains'],
+  hidden: ReadonlySet<string>,
+) {
+  if (!chains || !hidden.size) return chains
+  return Object.fromEntries(
+    Object.entries(chains).filter(
+      ([name, chain]) =>
+        !hidden.has(name) && !chain.nodes.some((node) => hidden.has(node)),
+    ),
+  )
+}
+
+export const visibleProxyView = (
+  view: ProxyViewV1,
+  hidden = hiddenGroupNames(view),
+): ProxyViewV1 => {
+  if (!hidden.size) return view
+
+  const visibleGroup = (group: ProxyGroupView) => {
+    const members = group.members.filter((member) => !hidden.has(member.name))
+    const visibleName = (name?: string) =>
+      name && hidden.has(name) ? undefined : name
+    return {
+      ...group,
+      members,
+      now: visibleName(group.now),
+      fixed: visibleName(group.fixed),
+    }
+  }
+  return {
+    ...view,
+    global:
+      view.global && !view.global.hidden ? visibleGroup(view.global) : null,
+    groups: view.groups.filter((group) => !group.hidden).map(visibleGroup),
+  }
+}

@@ -9,7 +9,6 @@ import { useEffect, useMemo } from 'react'
 import { useVerge } from '@/hooks/use-verge'
 import { defaultDarkTheme, defaultTheme } from '@/pages/_theme'
 import { useSetThemeMode, useThemeMode } from '@/services/states'
-import getSystem from '@/utils/get-system'
 
 const CSS_INJECTION_SCOPE_ROOT = '[data-css-injection-root]'
 const CSS_INJECTION_SCOPE_LIMIT =
@@ -137,12 +136,6 @@ export const useCustomTheme = () => {
         console.error(`Failed to set window theme to ${mode}:`, err)
       })
     }
-    if (getSystem() === 'macos' && mode) {
-      const background = mode === 'light' ? defaultTheme : defaultDarkTheme
-      appWindow.setBackgroundColor(background.background_color).catch((err) => {
-        console.error('Failed to set window background:', err)
-      })
-    }
   }, [mode, appWindow, theme_mode])
 
   const theme = useMemo(() => {
@@ -168,8 +161,23 @@ export const useCustomTheme = () => {
             secondary: setting.secondary_text || dt.secondary_text,
           },
           background: {
-            paper: dt.background_color,
+            paper: dt.surface_color,
             default: dt.background_color,
+          },
+        },
+        components: {
+          MuiButton: {
+            defaultProps: { disableElevation: true },
+            styleOverrides: {
+              root: { borderRadius: 9, textTransform: 'none', fontWeight: 550 },
+            },
+          },
+          MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 10 } } },
+          MuiDialog: { styleOverrides: { paper: { borderRadius: 18 } } },
+          MuiMenu: {
+            styleOverrides: {
+              paper: { borderRadius: 12, boxShadow: '0 8px 30px #0002' },
+            },
           },
         },
         shadows: Array(25).fill('none') as Shadows,
@@ -195,7 +203,7 @@ export const useCustomTheme = () => {
           success: { main: dt.success_color },
           text: { primary: dt.primary_text, secondary: dt.secondary_text },
           background: {
-            paper: dt.background_color,
+            paper: dt.surface_color,
             default: dt.background_color,
           },
         },
@@ -205,11 +213,16 @@ export const useCustomTheme = () => {
 
     const rootEle = document.documentElement
     if (rootEle) {
-      const backgroundColor = mode === 'light' ? '#ECECEC' : dt.background_color
+      const backgroundColor = dt.background_color
       const selectColor = mode === 'light' ? '#f5f5f5' : '#3E3E3E'
       const scrollColor = mode === 'light' ? '#90939980' : '#555555'
       const dividerColor =
         mode === 'light' ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.06)'
+      rootEle.style.setProperty('--surface', dt.surface_color)
+      rootEle.style.setProperty(
+        '--text-secondary',
+        muiTheme.palette.text.secondary,
+      )
       rootEle.style.setProperty('--divider-color', dividerColor)
       rootEle.style.setProperty('--background-color', backgroundColor)
       rootEle.style.setProperty('--selection-color', selectColor)
@@ -225,7 +238,7 @@ export const useCustomTheme = () => {
       )
       rootEle.style.setProperty(
         '--scrollbar-bg',
-        mode === 'light' ? '#f1f1f1' : '#2E303D',
+        mode === 'light' ? '#f1f1f1' : dt.surface_color,
       )
       rootEle.style.setProperty(
         '--scrollbar-thumb',
@@ -279,7 +292,7 @@ export const useCustomTheme = () => {
         /* 背景图处理 */
         body {
           font-family: ${dt.font_family};
-          background-color: var(--background-color);
+          background-color: transparent;
           ${
             hasUserBackground
               ? `
@@ -294,20 +307,16 @@ export const useCustomTheme = () => {
           }
         }
 
-        /* 修复可能的白色边框 */
-        .MuiPaper-root {
-          border-color: var(--window-border-color) !important;
+        :focus-visible, .MuiButtonBase-root.Mui-focusVisible {
+          outline: 2px solid var(--primary-main);
+          outline-offset: -2px;
         }
-
-        /* 确保模态框和对话框也使用暗色主题 */
-        .MuiDialog-paper {
-          background-color: ${mode === 'light' ? '#ffffff' : '#2E303D'} !important;
-        }
-
-        /* 移除可能的白色点或线条 */
-        * {
-          outline: none !important;
-          box-shadow: none !important;
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+          }
         }
       `
 

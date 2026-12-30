@@ -57,5 +57,32 @@
       "restartCoreStopFailed": "Der Kern konnte nicht sicher gestoppt werden, daher wurde der Neustart abgebrochen",
       "quitCoreStopFailed": "Der Kern konnte nicht sicher gestoppt werden, daher wurde das Beenden abgebrochen"
     }
+  },
+  "focus": {
+    "on": "Connected",
+    "off": "Disconnected",
+    "proxy": "System proxy",
+    "noRoute": "No route selected",
+    "add": "Add subscription",
+    "ts": "Tsubasa Tokyo",
+    "tun": "TUN interface",
+    "tunOn": "Routing device traffic",
+    "tunOff": "Route all device traffic",
+    "noService": "Service required",
+    "config": "Tokyo configuration",
+    "client": "Yamabiko client",
+    "choose": "Choose file",
+    "missing": "Set up in Subscriptions",
+    "ready": "Local tunnel ready",
+    "starting": "Connecting to Tokyo…",
+    "stopping": "Removing route…",
+    "failed": "Check your files and network",
+    "standby": "Configured · Off",
+    "tools": "More tools",
+    "details": "Network details",
+    "active": "Active",
+    "fileError": "Choose a valid client or a private JSON file",
+    "unavailable": "Status unavailable",
+    "speed": "Live traffic"
   }
 }

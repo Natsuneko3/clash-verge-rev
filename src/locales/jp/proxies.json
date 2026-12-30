@@ -24,6 +24,9 @@
       "select": "Select Rules"
     },
     "labels": {
+      "urlTest": "最速を自動選択",
+      "fallback": "フェイルオーバー",
+      "fixed": "固定",
       "proxyCount": "ノード数",
       "delayCheckReset": "遅延テストを実行して固定を解除する",
       "nodeCount": "{{count}} ノード"

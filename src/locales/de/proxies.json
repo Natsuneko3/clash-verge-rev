@@ -24,6 +24,9 @@
       "select": "Regeln auswählen"
     },
     "labels": {
+      "urlTest": "Schnellste",
+      "fallback": "Ausfallsicherung",
+      "fixed": "Fixiert",
       "proxyCount": "Anzahl der Knoten",
       "delayCheckReset": "Latenztest durchführen, um Fixierung aufzuheben",
       "nodeCount": "{{count}} Knoten"

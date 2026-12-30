@@ -57,5 +57,32 @@
       "restartCoreStopFailed": "無法安全停止內核，已取消重啟",
       "quitCoreStopFailed": "無法安全停止內核，已取消結束"
     }
+  },
+  "focus": {
+    "on": "已连接",
+    "off": "未连接",
+    "proxy": "系统代理",
+    "noRoute": "尚未选择线路",
+    "add": "添加订阅",
+    "ts": "Tsubasa 东京加速",
+    "tun": "TUN 虚拟网卡",
+    "tunOn": "正在接管网络流量",
+    "tunOff": "接管应用与系统流量",
+    "noService": "需要系统服务",
+    "config": "东京配置文件",
+    "client": "Yamabiko 客户端",
+    "choose": "选择文件",
+    "missing": "请先在订阅中配置",
+    "ready": "本地隧道已就绪",
+    "starting": "正在连接东京…",
+    "stopping": "正在移除线路…",
+    "failed": "连接失败，请检查配置和网络",
+    "standby": "已配置 · 未开启",
+    "tools": "更多工具",
+    "details": "网络详情",
+    "active": "使用中",
+    "fileError": "请选择有效的客户端或私有 JSON 文件",
+    "unavailable": "无法获取状态",
+    "speed": "实时速率"
   }
 }

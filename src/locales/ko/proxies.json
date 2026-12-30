@@ -24,6 +24,9 @@
       "select": "규칙 선택"
     },
     "labels": {
+      "urlTest": "가장 빠른 경로",
+      "fallback": "장애 조치",
+      "fixed": "고정됨",
       "proxyCount": "프록시 개수",
       "delayCheckReset": "고정 취소를 위한 지연 확인",
       "nodeCount": "노드 {{count}}개"

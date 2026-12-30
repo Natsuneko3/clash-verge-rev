@@ -77,11 +77,15 @@ const memberKey = (
 }
 
 const calculateColumns = (width: number, configCol: number): number => {
-  if (configCol > 0 && configCol < 6) return configCol
+  if (configCol > 0 && configCol < 6)
+    return Math.min(
+      configCol,
+      Math.max(1, Math.floor((width - (width <= 740 ? 104 : 228)) / 200)),
+    )
   if (width > 1920) return 5
   if (width > 1450) return 4
   if (width > 1024) return 3
-  if (width >= 600) return 2
+  if (width >= 640) return 2
   return 1
 }
 
@@ -112,7 +116,7 @@ export const useRenderList = (
   isChainMode?: boolean,
   selectedGroup?: string | null,
 ) => {
-  const { proxyView } = useProxiesData()
+  const { proxyView, hiddenGroups } = useProxiesData()
   const { refreshProxy } = useAppRefreshers()
   const { verge } = useVerge()
   const { width } = useWindowWidth()
@@ -136,7 +140,7 @@ export const useRenderList = (
   const renderGroups = useMemo(() => {
     if (!proxyView) return []
     if (mode === 'rule') {
-      return proxyView.groups.length || !proxyView.global
+      return proxyView.groups.length || hiddenGroups.size || !proxyView.global
         ? proxyView.groups
         : [proxyView.global]
     }
@@ -144,7 +148,7 @@ export const useRenderList = (
     if (!global) return []
     const current = findCurrentGroupMember(proxyView, global)?.member
     return current?.kind === 'group' ? [global, current.group] : [global]
-  }, [mode, proxyView])
+  }, [mode, proxyView, hiddenGroups])
 
   const repeatedNameGroups = useMemo(() => {
     const repeated = new Set<string>()
@@ -350,9 +354,7 @@ export const useRenderList = (
     }
     prevModeRef.current = mode
     prevGroupItemsRef.current = groupItems
-    const retList = groupItems.flat()
-    const filtered =
-      mode === 'rule' ? retList.filter((item) => !item.group.hidden) : retList
+    const filtered = groupItems.flat()
     if (
       prevListRef.current.length === filtered.length &&
       filtered.every((item, index) => item === prevListRef.current[index])

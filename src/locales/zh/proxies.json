@@ -24,6 +24,9 @@
       "select": "切换组"
     },
     "labels": {
+      "urlTest": "自动择优",
+      "fallback": "故障回退",
+      "fixed": "已固定",
       "proxyCount": "节点数量",
       "delayCheckReset": "进行延迟测试，以取消固定",
       "nodeCount": "{{count}} 个节点"
@@ -90,7 +93,7 @@
       "directMode": "直连模式"
     },
     "title": {
-      "default": "代理组",
+      "default": "线路",
       "chainMode": "链式代理模式"
     }
   },

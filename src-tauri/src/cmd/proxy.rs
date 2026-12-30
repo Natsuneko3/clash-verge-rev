@@ -43,3 +43,25 @@ pub async fn get_proxy_view() -> CmdResult<ProxyViewV1> {
     .await
     .stringify_err()
 }
+
+#[tauri::command]
+#[specta::specta]
+pub async fn tsubasa_status() -> CmdResult<crate::feat::tsubasa::TsubasaStatus> {
+    crate::feat::tsubasa::status().map_err(|_| CommandFailure::plain("TSUBASA_CONFIG"))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn tsubasa_choose(client: bool) -> CmdResult<()> {
+    crate::feat::tsubasa::choose(client)
+        .await
+        .map_err(|_| CommandFailure::plain("TSUBASA_FILE"))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn tsubasa_toggle(enabled: bool) -> CmdResult<()> {
+    crate::feat::tsubasa::toggle(enabled)
+        .await
+        .map_err(|_| CommandFailure::plain("TSUBASA_STATE"))
+}

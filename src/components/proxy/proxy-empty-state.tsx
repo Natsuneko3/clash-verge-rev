@@ -59,6 +59,7 @@ export const ProxyEmptyState = ({ reason }: Props) => {
   return (
     <Box
       sx={{
+        boxSizing: 'border-box',
         width: '100%',
         height: '100%',
         display: 'flex',
@@ -68,9 +69,17 @@ export const ProxyEmptyState = ({ reason }: Props) => {
       }}
     >
       <Alert
-        severity="warning"
+        severity={showCoreActions ? 'warning' : 'info'}
         variant="outlined"
-        sx={{ width: '100%', maxWidth: 640 }}
+        sx={{
+          width: '100%',
+          maxWidth: 540,
+          borderRadius: 'var(--group-radius)',
+          borderColor: 'var(--hairline)',
+          backgroundColor: 'background.paper',
+          color: 'text.primary',
+          p: 2,
+        }}
       >
         <AlertTitle>{title}</AlertTitle>
         {description}

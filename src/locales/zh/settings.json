@@ -12,7 +12,7 @@
     "system": {
       "title": "系统设置",
       "toggles": {
-        "tunMode": "虚拟网卡模式",
+        "tunMode": "TUN 模式",
         "systemProxy": "系统代理"
       },
       "tooltips": {
@@ -42,7 +42,7 @@
       },
       "fields": {
         "systemProxy": "系统代理",
-        "tunMode": "虚拟网卡模式"
+        "tunMode": "TUN 模式"
       },
       "messages": {
         "installedCheckProxy": "服务已安装，内核已通过服务运行。请检查系统代理开关，若刚才的改动未生效请重新操作一次。",
@@ -206,7 +206,7 @@
           "liteModeSettings": "轻量模式设置",
           "exit": "退出",
           "exportDiagnostics": "导出诊断信息",
-          "vergeVersion": "Verge 版本"
+          "vergeVersion": "应用版本"
         }
       },
       "theme": {

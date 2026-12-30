@@ -11,6 +11,7 @@ import { useVerge } from '@/hooks/use-verge'
 import { getProxyView, getSystemProxy } from '@/services/cmds'
 import { useQuery } from '@/services/query-client'
 import { useRunState } from '@/store/app-store-context'
+import { hiddenGroupNames, visibleProxyView } from '@/types/proxy-view'
 import { resolveDisplayedMixedPort } from '@/utils/mixed-port'
 
 import {
@@ -139,15 +140,18 @@ export const AppDataProvider = ({
     refreshRuleProviders,
   ])
 
-  const proxiesValue = useMemo(
-    () => ({
-      proxyView,
+  const proxiesValue = useMemo(() => {
+    const hiddenGroups = proxyView
+      ? hiddenGroupNames(proxyView)
+      : new Set<string>()
+    return {
+      proxyView: proxyView && visibleProxyView(proxyView, hiddenGroups),
+      hiddenGroups,
       isProxyViewPending,
       isProxyViewError: Boolean(proxyViewError),
       registerConsumer: registerProxyViewConsumer,
-    }),
-    [proxyView, isProxyViewPending, proxyViewError, registerProxyViewConsumer],
-  )
+    }
+  }, [proxyView, isProxyViewPending, proxyViewError, registerProxyViewConsumer])
 
   const rulesValue = useMemo(
     () => ({

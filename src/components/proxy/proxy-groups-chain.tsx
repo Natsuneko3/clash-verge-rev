@@ -319,11 +319,11 @@ export function ProxyGroupsChain(props: ProxyGroupsChainProps) {
     onGroupSelect,
     onScrollToTop,
   } = props
-  const { proxyView } = useProxiesData()
+  const { proxyView, hiddenGroups } = useProxiesData()
   const { onDragEnd: onHeaderDragEnd } = useProxyGroupHeaderLayout()
 
   const draftKey = chainDraftKey(profileUid, activeSelectedGroup, saved)
-  const [nodes, setNodes] = useState<string[]>(() => {
+  const [draftNodes, setDraftNodes] = useState<string[]>(() => {
     try {
       const draft = localStorage.getItem(draftKey)
       return draft ? JSON.parse(draft) : (saved?.nodes ?? [])
@@ -331,6 +331,7 @@ export function ProxyGroupsChain(props: ProxyGroupsChainProps) {
       return saved?.nodes ?? []
     }
   })
+  const nodes = draftNodes.filter((name) => !hiddenGroups.has(name))
   const [pending, setPending] = useState(false)
   const candidates = useMemo(() => {
     const result = new Map<string, ProxyNodeView>()
@@ -363,14 +364,14 @@ export function ProxyGroupsChain(props: ProxyGroupsChainProps) {
 
   const edit = (next: string[]) => {
     if (pending) return
-    setNodes(next)
+    setDraftNodes(next)
     if (matchesSaved(next)) localStorage.removeItem(draftKey)
     else localStorage.setItem(draftKey, JSON.stringify(next))
   }
   const apply = async (action: ChainAction) => {
     if (pending) return
     if (!saved && action === 'delete') {
-      setNodes([])
+      setDraftNodes([])
       localStorage.removeItem(draftKey)
       return
     }
@@ -382,8 +383,8 @@ export function ProxyGroupsChain(props: ProxyGroupsChainProps) {
           id: `select-proxy-node:${activeSelectedGroup}`,
           onFulfilled: () => {
             if (action !== 'disconnect') localStorage.removeItem(draftKey)
-            if (action === 'delete') setNodes([])
-            else if (typeof action === 'object') setNodes(action.connect)
+            if (action === 'delete') setDraftNodes([])
+            else if (typeof action === 'object') setDraftNodes(action.connect)
           },
         },
       )

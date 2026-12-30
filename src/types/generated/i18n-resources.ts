@@ -292,6 +292,33 @@ export interface TranslationResources {
           restartCoreStopFailed: string
         }
       }
+      focus: {
+        active: string
+        add: string
+        choose: string
+        client: string
+        config: string
+        details: string
+        failed: string
+        fileError: string
+        missing: string
+        noRoute: string
+        noService: string
+        off: string
+        on: string
+        proxy: string
+        ready: string
+        speed: string
+        standby: string
+        starting: string
+        stopping: string
+        tools: string
+        ts: string
+        tun: string
+        tunOff: string
+        tunOn: string
+        unavailable: string
+      }
     }
     logs: {
       actions: {
@@ -609,8 +636,11 @@ export interface TranslationResources {
         }
         labels: {
           delayCheckReset: string
+          fallback: string
+          fixed: string
           nodeCount: string
           proxyCount: string
+          urlTest: string
         }
         messages: {
           directMode: string

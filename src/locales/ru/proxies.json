@@ -24,6 +24,9 @@
       "select": "Выбрать правила"
     },
     "labels": {
+      "urlTest": "Самый быстрый",
+      "fallback": "Резерв",
+      "fixed": "Закреплено",
       "proxyCount": "Количество прокси",
       "delayCheckReset": "Сброс проверки задержки",
       "nodeCount": "Узлов: {{count}}"

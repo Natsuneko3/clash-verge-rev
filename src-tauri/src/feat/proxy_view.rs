@@ -16,7 +16,17 @@ pub(crate) async fn load_proxy_view(
 ) -> Result<ProxyViewV1> {
     let (runtime_group_order, group_scopes) = runtime_groups(config);
     let (proxies, providers) = tokio::join!(proxies, providers);
-    let proxies = proxies?;
+    let mut proxies = proxies?;
+    if let Some(groups) = config.and_then(|c| c.get("proxy-groups")).and_then(|g| g.as_sequence()) {
+        for group in groups {
+            if group.get("hidden").and_then(|v| v.as_bool()) == Some(true)
+                && let Some(name) = group.get("name").and_then(|v| v.as_str())
+                && let Some(proxy) = proxies.proxies.get_mut(name)
+            {
+                proxy.hidden = Some(true);
+            }
+        }
+    }
 
     Ok(ProxyViewInput {
         runtime_group_order,
@@ -164,6 +174,24 @@ mod tests {
                 reason: ProxyMemberUnresolvedReason::ProviderUnavailable,
             }]
         );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn runtime_hidden_group_overrides_missing_api_flag() -> anyhow::Result<()> {
+        let config =
+            serde_yaml_ng::from_str("proxy-groups: [{name: private, hidden: true}, {name: GLOBAL, hidden: true}]")?;
+        let proxies = serde_json::from_str(
+            r#"{"proxies":{"GLOBAL":{"type":"Selector","all":["private"]},"private":{"type":"URLTest","all":["DIRECT"]}}}"#,
+        )?;
+        let view = load_proxy_view(
+            Some(&config),
+            ready(Ok(proxies)),
+            ready(Err(Error::FailedResponse("offline".into()))),
+        )
+        .await?;
+        assert_eq!(view.global.and_then(|g| g.hidden), Some(true));
+        assert_eq!(view.groups[0].hidden, Some(true));
         Ok(())
     }
 }

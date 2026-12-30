@@ -136,7 +136,8 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
         gap: 0.5,
         height: 36,
         flex: 1,
-        ml: side === 'left' ? 0 : 2,
+        ml: side === 'left' ? 0 : 1,
+        '@media (max-width: 800px)': { ml: 0, justifyContent: 'space-between' },
       }}
     >
       {side === 'right' && textInput}
@@ -160,6 +161,11 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
         size="small"
         color="inherit"
         title={t('proxies.page.tooltips.delayCheck')}
+        sx={{
+          color: 'primary.main',
+          bgcolor: 'var(--background-color-alpha)',
+          borderRadius: 2,
+        }}
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()

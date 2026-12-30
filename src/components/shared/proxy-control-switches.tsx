@@ -1,11 +1,11 @@
 import {
   DeleteForeverRounded,
-  PauseCircleOutlineRounded,
-  PlayCircleOutlineRounded,
+  ComputerRounded,
+  ShieldOutlined,
   SettingsRounded,
   WarningRounded,
 } from '@mui/icons-material'
-import { Box, Typography, alpha, useTheme } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,9 +21,8 @@ import { showNotice } from '@/services/notice-service'
 import { requestService } from '@/services/service-request'
 
 interface ProxySwitchProps {
-  label?: string
+  control?: 'system' | 'tun'
   onError?: (err: Error) => void
-  noRightPadding?: boolean
 }
 
 interface SwitchRowProps {
@@ -36,7 +35,7 @@ interface SwitchRowProps {
   /** Return false to roll back without reporting an error. */
   onToggle: (value: boolean) => Promise<boolean | void>
   onError?: (err: Error) => void
-  highlight?: boolean
+  icon: React.ReactNode
 }
 
 const SwitchRow = ({
@@ -48,9 +47,8 @@ const SwitchRow = ({
   extraIcons,
   onToggle,
   onError,
-  highlight,
+  icon,
 }: SwitchRowProps) => {
-  const theme = useTheme()
   const [checked, setChecked] = useState(active)
   const pendingRef = useRef(false)
 
@@ -82,22 +80,30 @@ const SwitchRow = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        p: 1,
-        pr: 2,
-        borderRadius: 1.5,
-        bgcolor: highlight
-          ? alpha(theme.palette.success.main, 0.07)
-          : 'transparent',
+        py: 1.25,
+        minHeight: 32,
+        gap: 1.5,
         opacity: disabled ? 0.6 : 1,
         transition: 'background-color 0.3s',
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        {active ? (
-          <PlayCircleOutlineRounded sx={{ color: 'success.main', mr: 1 }} />
-        ) : (
-          <PauseCircleOutlineRounded sx={{ color: 'text.disabled', mr: 1 }} />
-        )}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          rowGap: 0.5,
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            color: active ? 'primary.main' : 'text.secondary',
+            mr: 1.5,
+          }}
+        >
+          {icon}
+        </Box>
         <Typography
           variant="subtitle1"
           sx={{ fontWeight: 500, fontSize: '15px' }}
@@ -114,7 +120,8 @@ const SwitchRow = ({
       </Box>
 
       <Switch
-        edge="end"
+        slotProps={{ input: { 'aria-label': label } }}
+        sx={{ flexShrink: 0 }}
         disabled={disabled}
         checked={checked}
         onChange={handleChange}
@@ -123,11 +130,7 @@ const SwitchRow = ({
   )
 }
 
-const ProxyControlSwitches = ({
-  label,
-  onError,
-  noRightPadding = false,
-}: ProxySwitchProps) => {
+const ProxyControlSwitches = ({ control, onError }: ProxySwitchProps) => {
   const { t } = useTranslation()
   const { verge, patchVerge } = useVerge()
   const { uninstallServiceAndStartSidecar } = useServiceUninstaller()
@@ -168,12 +171,15 @@ const ProxyControlSwitches = ({
     }
   })
 
-  const isSystemProxyMode =
-    label === t('settings.sections.system.toggles.systemProxy') || !label
-  const isTunMode = label === t('settings.sections.system.toggles.tunMode')
-
+  const isSystemProxyMode = control !== 'tun'
+  const isTunMode = control !== 'system'
   return (
-    <Box sx={{ width: '100%', pr: noRightPadding ? 1 : 2 }}>
+    <Box
+      sx={{
+        px: control ? 2 : 0,
+        '& > div + div': { borderTop: '1px solid var(--divider-color)' },
+      }}
+    >
       {isSystemProxyMode && (
         <SwitchRow
           label={t('settings.sections.proxyControl.fields.systemProxy')}
@@ -182,7 +188,7 @@ const ProxyControlSwitches = ({
           onInfoClick={() => sysproxyRef.current?.open()}
           onToggle={handleSystemProxyToggle}
           onError={onError}
-          highlight={systemProxyIndicator}
+          icon={<ComputerRounded fontSize="small" />}
         />
       )}
 
@@ -194,7 +200,7 @@ const ProxyControlSwitches = ({
           onInfoClick={() => tunRef.current?.open()}
           onToggle={handleTunToggle}
           onError={onError}
-          highlight={(enable_tun_mode && isTunModeAvailable) || false}
+          icon={<ShieldOutlined fontSize="small" />}
           extraIcons={
             <>
               {!isTunModeAvailable && (
@@ -206,7 +212,7 @@ const ProxyControlSwitches = ({
                   sx={{ color: 'warning.main', ml: 1 }}
                 />
               )}
-              {isServiceInstallReady && (
+              {control && isServiceInstallReady && (
                 <TooltipIcon
                   title={t(
                     'settings.sections.proxyControl.actions.uninstallService',

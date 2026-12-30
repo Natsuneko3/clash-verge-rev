@@ -24,6 +24,9 @@
       "select": "Select Rules"
     },
     "labels": {
+      "urlTest": "Más rápido",
+      "fallback": "Respaldo",
+      "fixed": "Fijado",
       "proxyCount": "Número de nodos",
       "delayCheckReset": "Realizar prueba de latencia para cancelar la fijación",
       "nodeCount": "{{count}} nodos"

@@ -511,3 +511,9 @@ export async function checkMediaUnlock(onComplete: Channel<UnlockItem>) {
 export async function checkMediaUnlockItem(name: string) {
   return commands.checkMediaUnlockItem(name)
 }
+
+export const tsubasa = {
+  status: commands.tsubasaStatus,
+  choose: commands.tsubasaChoose,
+  toggle: commands.tsubasaToggle,
+}

@@ -213,6 +213,7 @@ pub async fn render_runtime_config(
     if let Some(network) = settings.tailscale {
         tailscale::apply(&mut config, &network, prepend_end)?;
     }
+    crate::feat::tsubasa::apply(&mut config);
     notify_discarded_keys(discarded_keys);
 
     Ok((config, exists_keys, logs, dns_override))

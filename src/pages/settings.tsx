@@ -4,13 +4,13 @@ import { useLockFn } from 'ahooks'
 import { useTranslation } from 'react-i18next'
 
 import { BasePage } from '@/components/base'
+import { Tools } from '@/components/focus/capsule'
 import SettingClash from '@/components/setting/setting-clash'
 import SettingSystem from '@/components/setting/setting-system'
 import SettingVergeAdvanced from '@/components/setting/setting-verge-advanced'
 import SettingVergeBasic from '@/components/setting/setting-verge-basic'
 import { SettingsSearch } from '@/components/setting/settings-search'
 import { showNotice } from '@/services/notice-service'
-import { useThemeMode } from '@/services/states'
 import { openExternalUrl } from '@/utils/open-external-url'
 
 const SettingPage = () => {
@@ -35,9 +35,6 @@ const SettingPage = () => {
   const toTelegramChannel = useLockFn(() =>
     openExternalUrl('https://t.me/clash_verge_re').catch(onError),
   )
-
-  const mode = useThemeMode()
-  const isDark = mode === 'light' ? false : true
 
   return (
     <SettingsSearch>
@@ -88,10 +85,12 @@ const SettingPage = () => {
           }
         >
           {results}
+          {!hidden && <Tools />}
           <Grid
             container
             spacing={1.5}
-            columns={{ xs: 6, sm: 6, md: 12 }}
+            columns={6}
+            className="focus-settings"
             sx={{ display: hidden ? 'none' : undefined }}
           >
             <Grid size={6}>
@@ -99,7 +98,7 @@ const SettingPage = () => {
                 sx={{
                   borderRadius: 2,
                   marginBottom: 1.5,
-                  backgroundColor: isDark ? '#282a36' : '#ffffff',
+                  backgroundColor: 'background.paper',
                 }}
               >
                 <SettingSystem onError={onError} />
@@ -107,7 +106,7 @@ const SettingPage = () => {
               <Box
                 sx={{
                   borderRadius: 2,
-                  backgroundColor: isDark ? '#282a36' : '#ffffff',
+                  backgroundColor: 'background.paper',
                 }}
               >
                 <SettingClash onError={onError} />
@@ -118,7 +117,7 @@ const SettingPage = () => {
                 sx={{
                   borderRadius: 2,
                   marginBottom: 1.5,
-                  backgroundColor: isDark ? '#282a36' : '#ffffff',
+                  backgroundColor: 'background.paper',
                 }}
               >
                 <SettingVergeBasic onError={onError} />
@@ -126,7 +125,7 @@ const SettingPage = () => {
               <Box
                 sx={{
                   borderRadius: 2,
-                  backgroundColor: isDark ? '#282a36' : '#ffffff',
+                  backgroundColor: 'background.paper',
                 }}
               >
                 <SettingVergeAdvanced onError={onError} />

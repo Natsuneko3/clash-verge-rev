@@ -27,6 +27,7 @@ import delayManager from '@/services/delay'
 import {
   isInteractableMember,
   resolveMember,
+  visibleChains,
   type ProxyGroupView,
   type ResolvedProxyMember,
 } from '@/types/proxy-view'
@@ -209,13 +210,15 @@ function ChainProxyGroups(props: Props & { profile: IProfileItem }) {
     const groups = proxyView?.groups
     if (!groups) return []
     return groups.filter(
-      (group) => group.type === 'Selector' || group.type === 'URLTest',
+      (group) =>
+        !group.hidden &&
+        (group.type === 'Selector' || group.type === 'URLTest'),
     )
   }, [proxyView?.groups])
 
   const activeSelectedGroup =
     mode === 'global'
-      ? 'GLOBAL'
+      ? (proxyView?.global?.name ?? null)
       : (availableGroups.find((group) => group.name === selectedGroup)?.name ??
         availableGroups[0]?.name ??
         null)
@@ -636,7 +639,13 @@ function NormalProxyGroups(props: {
   if (!hasRenderableItems(renderList)) return emptyList
 
   return (
-    <div style={{ position: 'relative', height: '100%' }}>
+    <div
+      style={{
+        position: 'relative',
+        height: '100%',
+        paddingRight: mode === 'rule' && proxyGroupNames.length ? 32 : 0,
+      }}
+    >
       <DragDropProvider
         sensors={PROXY_GROUP_HEADER_SENSORS}
         onDragEnd={onHeaderDragEnd}
@@ -668,7 +677,11 @@ function NormalProxyGroups(props: {
 export const ProxyGroups = (props: Props) => {
   const { mode, isChainMode = false } = props
   const { profiles, current, isLoading: isProfilesLoading } = useProfiles()
-  const { isProxyViewPending } = useProxiesData()
+  const { isProxyViewPending, hiddenGroups } = useProxiesData()
+  const chains = useMemo(
+    () => visibleChains(current?.proxy_chains, hiddenGroups),
+    [current?.proxy_chains, hiddenGroups],
+  )
   const { isRunningModePending } = useSystemData()
 
   const listState = resolveProxyListState({
@@ -689,10 +702,14 @@ export const ProxyGroups = (props: Props) => {
     case 'render':
       return isChainMode && current ? (
         <Suspense fallback={<BaseLoading />}>
-          <ChainProxyGroups key={current.uid} {...props} profile={current} />
+          <ChainProxyGroups
+            key={current.uid}
+            {...props}
+            profile={{ ...current, proxy_chains: chains }}
+          />
         </Suspense>
       ) : (
-        <NormalProxyGroups mode={mode} chains={current?.proxy_chains} />
+        <NormalProxyGroups mode={mode} chains={chains} />
       )
   }
 }

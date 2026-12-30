@@ -29,7 +29,7 @@ fn build_chain(chain: &ProxyChain, originals: &HashMap<&str, &Value>) -> Option<
     Some(copies)
 }
 
-pub(super) fn isolate_generated(proxies: &[Value], groups: &mut Vec<Value>, pattern_to_hide: &str) {
+pub(crate) fn isolate_generated(proxies: &[Value], groups: &mut Vec<Value>, pattern_to_hide: &str) {
     // Snapshot GLOBAL before inserting application-managed outbounds.
     if !names(groups).any(|name| name == "GLOBAL") {
         let members = ["DIRECT", "REJECT"]

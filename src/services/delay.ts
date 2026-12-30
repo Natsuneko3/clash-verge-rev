@@ -428,7 +428,7 @@ class DelayManager {
       case 'error':
         return 'Error'
       case 'measured':
-        return `${delay}`
+        return `${delay} ms`
     }
   }
 
@@ -441,10 +441,7 @@ class DelayManager {
       case 'error':
         return 'error.main'
       case 'measured':
-        // Colour and signal bars intentionally use different grading thresholds.
-        if (delay >= 400) return 'warning.main'
-        if (delay >= 250) return 'primary.main'
-        return 'success.main'
+        return delay >= 400 ? 'warning.main' : 'var(--ink, var(--primary-main))'
     }
   }
 }

@@ -24,6 +24,9 @@
       "select": "Selecionar regras"
     },
     "labels": {
+      "urlTest": "Mais rápido",
+      "fallback": "Reserva",
+      "fixed": "Fixado",
       "proxyCount": "Quantidade de proxies",
       "delayCheckReset": "Teste de latência para cancelar a fixação",
       "nodeCount": "{{count}} nós"

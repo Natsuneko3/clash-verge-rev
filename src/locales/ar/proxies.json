@@ -24,6 +24,9 @@
       "select": "Select Rules"
     },
     "labels": {
+      "urlTest": "الأسرع",
+      "fallback": "احتياطي",
+      "fixed": "مثبّت",
       "proxyCount": "Proxy Count",
       "delayCheckReset": "فحص التأخير لإلغاء الثابت",
       "nodeCount": "{{count}} عقدة"

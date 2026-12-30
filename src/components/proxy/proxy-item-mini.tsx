@@ -43,16 +43,16 @@ export const ProxyItemMini = (props: Props) => {
       sx={[
         {
           height: 56,
-          borderRadius: 1.5,
+          borderRadius: 3,
           pl: 1.5,
           pr: 1,
           justifyContent: 'space-between',
           alignItems: 'center',
         },
-        ({ palette: { mode, primary } }) => {
-          const bgcolor = mode === 'light' ? '#ffffff' : '#24252f'
+        ({ palette: { primary } }) => {
+          const bgcolor = 'var(--surface)'
           const showDelay = delayValue > 0
-          const selectColor = mode === 'light' ? primary.main : primary.light
+          const selectColor = primary.main
 
           return {
             '&:hover .the-check': { display: !showDelay ? 'block' : 'none' },
@@ -66,13 +66,8 @@ export const ProxyItemMini = (props: Props) => {
             },
             '& .the-unpin': { filter: 'grayscale(1)' },
             '&.Mui-selected': {
-              width: `calc(100% + 3px)`,
-              marginLeft: `-3px`,
-              borderLeft: `3px solid ${selectColor}`,
-              bgcolor:
-                mode === 'light'
-                  ? alpha(primary.main, 0.15)
-                  : alpha(primary.main, 0.35),
+              boxShadow: `inset 0 0 0 1.5px ${selectColor}`,
+              bgcolor: alpha(primary.main, 0.09),
             },
             backgroundColor: bgcolor,
           }
@@ -224,7 +219,9 @@ const Widget = styled(Box)(({ theme: { typography } }) => ({
   padding: '2px 4px',
   fontSize: 14,
   fontFamily: typography.fontFamily,
-  borderRadius: '4px',
+  borderRadius: '8px',
+  whiteSpace: 'nowrap',
+  backgroundColor: 'var(--background-color)',
 }))
 
 const TypeBox = styled(Box, {
@@ -232,8 +229,8 @@ const TypeBox = styled(Box, {
 })<{ component?: React.ElementType }>(({ theme: { typography } }) => ({
   display: 'inline-block',
   border: '1px solid #ccc',
-  borderColor: 'text.secondary',
-  color: 'text.secondary',
+  borderColor: 'var(--divider-color)',
+  color: 'var(--text-secondary)',
   borderRadius: 4,
   fontSize: 10,
   fontFamily: typography.fontFamily,

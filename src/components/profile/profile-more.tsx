@@ -137,7 +137,7 @@ export const ProfileMore = (props: Props) => {
             component="h2"
             noWrap
             title={t(globalTitles[id])}
-            sx={{ width: 'calc(100% - 52px)' }}
+            sx={{ minWidth: 0, fontSize: 16, fontWeight: 600, mr: 1 }}
           >
             {t(globalTitles[id])}
           </Typography>

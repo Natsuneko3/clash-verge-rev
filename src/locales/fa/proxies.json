@@ -24,6 +24,9 @@
       "select": "Select Rules"
     },
     "labels": {
+      "urlTest": "سریع‌ترین",
+      "fallback": "پشتیبان",
+      "fixed": "ثابت",
       "proxyCount": "Proxy Count",
       "delayCheckReset": "بررسی تأخیر برای لغو ثابت",
       "nodeCount": "{{count}} نود"

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { Outlet, useNavigate } from 'react-router'
 
 import { BaseErrorBoundary } from '@/components/base'
-import { LayoutSidebar } from '@/components/layout/layout-sidebar'
+import { Capsule } from '@/components/focus/capsule'
 import { NoticeManager } from '@/components/layout/notice-manager'
 import { ServiceMigrationDialog } from '@/components/layout/service-migration-dialog'
 import { SysproxyPrivilegeDialog } from '@/components/layout/sysproxy-privilege-dialog'
@@ -79,7 +79,6 @@ const Layout = () => {
   const { theme } = useCustomTheme()
   const { verge } = useVerge()
   const { language } = verge ?? {}
-  const navCollapsed = verge?.collapse_navbar ?? false
   const { switchLanguage } = useI18n()
   const navigate = useNavigate()
   const themeReady = useMemo(() => Boolean(theme), [theme])
@@ -150,7 +149,8 @@ const Layout = () => {
       <Paper
         square
         elevation={0}
-        className={`${OS} layout${navCollapsed ? ' layout--nav-collapsed' : ''}`}
+        className={`${OS} layout focus-shell`}
+        data-appearance={isDark ? 'dark' : 'light'}
         style={{
           borderTopLeftRadius: '0px',
           borderTopRightRadius: '0px',
@@ -181,18 +181,12 @@ const Layout = () => {
 
         {customTitlebar}
 
-        <div className="layout-content">
-          <LayoutSidebar isDark={isDark} isCollapsed={navCollapsed} />
-
-          <div className="layout-content__right">
-            <div className="the-bar"></div>
-            <div className="the-content">
-              <BaseErrorBoundary>
-                <Outlet />
-              </BaseErrorBoundary>
-            </div>
-          </div>
-        </div>
+        <Capsule />
+        <main className="focus-canvas">
+          <BaseErrorBoundary>
+            <Outlet />
+          </BaseErrorBoundary>
+        </main>
       </Paper>
     </ThemeProvider>
   )

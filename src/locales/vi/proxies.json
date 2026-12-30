@@ -24,6 +24,9 @@
       "select": "Chọn quy tắc"
     },
     "labels": {
+      "urlTest": "Nhanh nhất",
+      "fallback": "Dự phòng",
+      "fixed": "Đã ghim",
       "proxyCount": "Số lượng proxy",
       "delayCheckReset": "Bấm kiểm tra độ trễ để bỏ giá trị cố định",
       "nodeCount": "{{count}} node"

@@ -5,6 +5,7 @@ import type { ProxyViewV1 } from '@/types/proxy-view'
 
 export interface ProxiesContextType {
   proxyView: ProxyViewV1 | undefined
+  hiddenGroups: ReadonlySet<string>
   isProxyViewPending: boolean
   isProxyViewError: boolean
 }

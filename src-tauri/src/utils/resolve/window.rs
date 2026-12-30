@@ -8,10 +8,10 @@ use crate::{config::Config, core::handle, utils::resolve::window_script::build_w
 use clash_verge_logging::logging;
 use clash_verge_logging::{Type, logging_error};
 
-const DARK_BACKGROUND_COLOR: Color = Color(46, 48, 61, 255); // #2E303D
-const LIGHT_BACKGROUND_COLOR: Color = Color(245, 245, 245, 255); // #F5F5F5
-const DARK_BACKGROUND_HEX: &str = "#2E303D";
-const LIGHT_BACKGROUND_HEX: &str = "#F5F5F5";
+const DARK_BACKGROUND_COLOR: Color = Color(11, 12, 15, 255); // #0B0C0F
+const LIGHT_BACKGROUND_COLOR: Color = Color(245, 246, 248, 255); // #F5F6F8
+const DARK_BACKGROUND_HEX: &str = "#0B0C0F";
+const LIGHT_BACKGROUND_HEX: &str = "#F5F6F8";
 
 const DEFAULT_WIDTH: f64 = 940.0;
 const DEFAULT_HEIGHT: f64 = 700.0;
@@ -77,7 +77,7 @@ pub async fn build_new_window() -> Result<WebviewWindow, String> {
     let initial_script = build_window_initial_script(initial_theme_mode, DARK_BACKGROUND_HEX, LIGHT_BACKGROUND_HEX);
 
     let mut builder = tauri::WebviewWindowBuilder::new(app_handle, "main", tauri::WebviewUrl::App(start_page.into()))
-        .title("Clash Verge")
+        .title("NatsuClash")
         .center()
         .decorations(DEFAULT_DECORATIONS)
         .fullscreen(false)
@@ -95,15 +95,49 @@ pub async fn build_new_window() -> Result<WebviewWindow, String> {
             logging_error!(Type::Window, window.set_focus());
         });
 
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder
+            .title_bar_style(tauri::TitleBarStyle::Overlay)
+            .hidden_title(true)
+            .traffic_light_position(tauri::LogicalPosition::new(16.0, 28.0));
+    }
     if let Some(theme) = resolved_theme {
         builder = builder.theme(Some(theme));
     }
 
-    builder = builder.background_color(background_color);
+    #[cfg(any(target_os = "macos", windows))]
+    {
+        builder = builder.transparent(true);
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    {
+        builder = builder.background_color(background_color);
+    }
 
     match builder.build() {
         Ok(window) => {
-            logging_error!(Type::Window, window.set_background_color(Some(background_color)));
+            #[cfg(any(target_os = "macos", windows))]
+            {
+                let target = window.clone();
+                window
+                    .run_on_main_thread(move || {
+                        #[cfg(target_os = "macos")]
+                        let result = window_vibrancy::apply_vibrancy(
+                            &target,
+                            window_vibrancy::NSVisualEffectMaterial::UnderWindowBackground,
+                            None,
+                            None,
+                        );
+                        #[cfg(windows)]
+                        let result =
+                            window_vibrancy::apply_mica(&target, resolved_theme.map(|theme| theme == Theme::Dark));
+                        if result.is_err() {
+                            logging_error!(Type::Window, target.set_background_color(Some(background_color)));
+                        }
+                    })
+                    .map_err(|err| err.to_string())?;
+            }
             restore_default_size_if_needed(&window);
             // A new page supersedes any reload marker left by the old window.
             #[cfg(target_os = "macos")]

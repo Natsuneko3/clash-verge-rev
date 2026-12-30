@@ -24,6 +24,9 @@
       "select": "Switch Group"
     },
     "labels": {
+      "urlTest": "Fastest",
+      "fallback": "Fallback",
+      "fixed": "Pinned",
       "proxyCount": "Proxy Count",
       "delayCheckReset": "Delay check to cancel fixed",
       "nodeCount": "{{count}} nodes"

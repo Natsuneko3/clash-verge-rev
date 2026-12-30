@@ -24,6 +24,9 @@
       "select": "Select Rules"
     },
     "labels": {
+      "urlTest": "Tercepat",
+      "fallback": "Cadangan",
+      "fixed": "Disematkan",
       "proxyCount": "Proxy Count",
       "delayCheckReset": "Periksa keterlambatan untuk membatalkan tetap",
       "nodeCount": "{{count}} node"

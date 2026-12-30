@@ -24,6 +24,9 @@
       "select": "選擇規則"
     },
     "labels": {
+      "urlTest": "自動選擇",
+      "fallback": "故障轉移",
+      "fixed": "已固定",
       "proxyCount": "節點數量",
       "delayCheckReset": "測試延遲以取消固定",
       "nodeCount": "{{count}} 個節點"
