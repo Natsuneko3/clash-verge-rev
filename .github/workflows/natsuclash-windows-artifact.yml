@@ -1,0 +1,76 @@
+name: NatsuClash Windows Artifact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.101.0'
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: . -> target
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare build resources
+        run: pnpm run prebuild x86_64-pc-windows-msvc
+
+      - name: Build unsigned NatsuClash installer
+        shell: pwsh
+        env:
+          NODE_OPTIONS: '--max-old-space-size=4096'
+        run: |
+          $configPath = Join-Path $env:RUNNER_TEMP 'natsuclash.json'
+          '{"productName":"NatsuClash","bundle":{"createUpdaterArtifacts":false}}' |
+            Set-Content -LiteralPath $configPath -Encoding utf8
+          pnpm exec tauri build --target x86_64-pc-windows-msvc --bundles nsis --config $configPath
+
+      - name: Calculate SHA-256
+        shell: pwsh
+        working-directory: target/x86_64-pc-windows-msvc/release/bundle/nsis
+        run: |
+          $files = @(Get-ChildItem -File -Filter '*-setup.exe')
+          if ($files.Count -ne 1) { throw 'Expected exactly one NSIS installer' }
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $files[0].FullName).Hash
+          "$hash  $($files[0].Name)" | Set-Content -LiteralPath SHA256SUMS.txt -Encoding utf8
+
+      - name: Upload Windows x64 installer and checksum
+        uses: actions/upload-artifact@v7
+        with:
+          name: natsuclash-windows-x64-nsis
+          path: |
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/SHA256SUMS.txt
+          retention-days: 7
+          if-no-files-found: error
