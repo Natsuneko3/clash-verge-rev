@@ -3,7 +3,7 @@ mod process;
 mod relay;
 
 use crate::{
-    config::Config,
+    config::{Config, IVerge},
     core::{
         CoreManager,
         handle::Handle,
@@ -12,6 +12,7 @@ use crate::{
     utils::{dirs, help},
 };
 use anyhow::{Result, ensure};
+use clash_verge_logging::{Type, logging};
 use config::{Endpoint, Paths};
 use parking_lot::RwLock;
 use process::Session;
@@ -112,53 +113,135 @@ pub fn apply(config: &mut Mapping) {
 
 async fn refresh(endpoint: Option<Endpoint>) -> bool {
     let _lock = Config::lock_config_write().await;
-    *ENDPOINT.write() = endpoint;
+    if endpoint.is_some() && (*PHASE.read() != Phase::Starting || Handle::global().is_exiting()) {
+        return false;
+    }
+    *ENDPOINT.write() = endpoint.clone();
     if CoreManager::global()
         .update_config_forced()
         .await
         .is_ok_and(|outcome| outcome.is_valid())
     {
         announce(Refresh::Clash);
+        if let Some(endpoint) = endpoint {
+            return Config::runtime()
+                .await
+                .data_arc()
+                .config
+                .as_ref()
+                .is_some_and(|cfg| endpoint.installed(cfg));
+        }
         true
     } else {
         false
     }
 }
 
+async fn persist(enabled: bool) -> Result<()> {
+    if Config::verge().await.data_arc().enable_tsubasa.unwrap_or_default() == enabled {
+        return Ok(());
+    }
+    super::apply_verge_patch(
+        &IVerge {
+            enable_tsubasa: Some(enabled),
+            ..IVerge::default()
+        },
+        false,
+    )
+    .await
+}
+
+pub(crate) async fn restore() {
+    let mut control = CONTROL.lock().await;
+    if Config::verge().await.data_arc().enable_tsubasa == Some(true)
+        && *PHASE.read() == Phase::Off
+        && !Handle::global().is_exiting()
+    {
+        start(&mut control);
+    }
+}
+
 pub async fn toggle(enabled: bool) -> Result<()> {
     let mut control = CONTROL.lock().await;
-    if !enabled {
+    if enabled {
+        ensure!(
+            *PHASE.read() != Phase::Stopping && !Handle::global().is_exiting(),
+            "busy"
+        );
+        start(&mut control);
+    } else {
+        persist(false).await?;
         if let Some(cancel) = control.take() {
             *PHASE.write() = Phase::Stopping;
             let _ = cancel.send(());
         } else if *PHASE.read() == Phase::Failed {
             *PHASE.write() = Phase::Off;
         }
-        return Ok(());
     }
-    ensure!(matches!(*PHASE.read(), Phase::Off | Phase::Failed), "busy");
-    let paths = paths()?;
-    let (send, recv) = oneshot::channel();
-    *PHASE.write() = Phase::Starting;
-    *control = Some(send);
-    drop(control);
-    tokio::spawn(supervise(paths, recv));
     Ok(())
 }
 
-async fn supervise(paths: Paths, mut cancel: oneshot::Receiver<()>) {
+fn start(control: &mut Option<oneshot::Sender<()>>) {
+    if control.is_some() {
+        return;
+    }
+    let (send, recv) = oneshot::channel();
+    *PHASE.write() = Phase::Starting;
+    *control = Some(send);
+    tokio::spawn(supervise(recv));
+}
+
+async fn launch(paths: Result<Paths>) -> Result<Session, &'static str> {
+    let paths = paths.map_err(|_| "cannot load path settings")?;
+    if !paths.config.is_file() {
+        return Err("missing client configuration");
+    }
+    paths
+        .validate_client()
+        .map_err(|_| "missing or invalid yamabiko executable")?;
+    Session::start(&paths).await.map_err(|error| {
+        if error.is::<tokio::time::error::Elapsed>() {
+            "yamabiko startup or SOCKS handshake timed out"
+        } else {
+            "invalid configuration, relay unavailable or yamabiko startup failed"
+        }
+    })
+}
+
+async fn activate(endpoint: Endpoint) -> bool {
+    if !refresh(Some(endpoint)).await {
+        if *PHASE.read() == Phase::Starting && !Handle::global().is_exiting() {
+            logging!(warn, Type::Core, "Tsubasa: reload failed or no eligible proxy groups");
+        }
+        return false;
+    }
+    let control = CONTROL.lock().await;
+    if control.is_none() || Handle::global().is_exiting() {
+        return false;
+    }
+    if persist(true).await.is_err() {
+        logging!(warn, Type::Config, "Tsubasa: failed to save startup preference");
+        return false;
+    }
+    *PHASE.write() = Phase::Ready;
+    drop(control);
+    true
+}
+
+async fn supervise(mut cancel: oneshot::Receiver<()>) {
     let session = tokio::select! {
+        biased;
         _ = &mut cancel => None,
-        result = Session::start(&paths) => result.ok(),
+        result = launch(paths()) => match result {
+            Ok(session) => Some(session),
+            Err(reason) => {
+                logging!(warn, Type::Core, "Tsubasa: {reason}, keeping base VPN");
+                None
+            }
+        },
     };
     if let Some(mut live) = session {
-        if *PHASE.read() == Phase::Starting && refresh(Some(live.endpoint.clone())).await {
-            {
-                let mut phase = PHASE.write();
-                if *phase == Phase::Starting {
-                    *phase = Phase::Ready
-                }
-            }
+        if activate(live.endpoint.clone()).await {
             loop {
                 tokio::select! {
                     _ = &mut cancel => break,
@@ -169,9 +252,9 @@ async fn supervise(paths: Paths, mut cancel: oneshot::Receiver<()>) {
             }
         }
         *PHASE.write() = Phase::Stopping;
-        *ENDPOINT.write() = None;
+        let injected = ENDPOINT.write().take().is_some();
         live.stop().await;
-        while !Handle::global().is_exiting() && !refresh(None).await {
+        while injected && !Handle::global().is_exiting() && !refresh(None).await {
             tokio::time::sleep(Duration::from_secs(3)).await;
         }
     }

@@ -141,6 +141,14 @@ pub(super) struct Endpoint {
 }
 
 impl Endpoint {
+    pub fn installed(&self, config: &Mapping) -> bool {
+        config.get("proxies").and_then(Value::as_sequence).is_some_and(|nodes| {
+            nodes
+                .iter()
+                .any(|node| is_reserved(node) && node.get("port").and_then(Value::as_u64) == Some(u64::from(self.port)))
+        })
+    }
+
     pub fn inject(&self, config: &mut Mapping) -> bool {
         if let Some(proxies) = config.get("proxies")
             && proxies.as_sequence().is_none_or(|nodes| nodes.iter().any(is_reserved))
@@ -158,12 +166,8 @@ impl Endpoint {
             let Some(name) = group.get("name").and_then(Value::as_str) else {
                 continue;
             };
-            let target = if self.targets.is_empty() {
-                matches!(name, "NekoVPS" | "日港VPN")
-            } else {
-                self.targets.iter().any(|t| t == name)
-            };
-            if !target
+            if !matches!(name, "NekoVPS" | "日港VPN")
+                || (!self.targets.is_empty() && !self.targets.iter().any(|t| t == name))
                 || group.get("hidden").and_then(Value::as_bool) == Some(true)
                 || !matches!(
                     group.get("type").and_then(Value::as_str),

@@ -12,7 +12,7 @@ proxy-groups:
  - {name: NekoVPS, type: url-test, interval: 180, proxies: [a,b,c,d,e]}
  - {name: 日港VPN, type: fallback, proxies: [d,e]}
  - {name: private, hidden: true, type: url-test, proxies: [a]}
- - {name: other, type: select, proxies: [b]}
+ - {name: 美国AI专用, type: select, proxies: [b]}
 ",
     )?)
 }
@@ -45,7 +45,16 @@ fn only_extend_existing_visible_groups_once() -> Result<()> {
         port: 12345,
         targets: vec![],
     };
+    assert!(!endpoint.installed(&runtime));
     assert!(endpoint.inject(&mut runtime));
+    assert!(endpoint.installed(&runtime));
+    assert!(
+        !Endpoint {
+            port: 12346,
+            targets: vec![]
+        }
+        .installed(&runtime)
+    );
     assert!(!endpoint.inject(&mut runtime));
     assert_eq!(runtime["proxies"].as_sequence().map(Vec::len), Some(6));
     assert_eq!(runtime["proxy-groups"][0]["proxies"][5].as_str(), Some(NODE));
@@ -66,11 +75,13 @@ fn only_extend_existing_visible_groups_once() -> Result<()> {
     assert!(
         Endpoint {
             port: 12345,
-            targets: vec!["other".into()]
+            targets: vec!["日港VPN".into(), "美国AI专用".into()]
         }
         .inject(&mut rebuilt)
     );
-    assert_eq!(rebuilt["proxy-groups"][3]["proxies"][1].as_str(), Some(NODE));
+    assert_eq!(rebuilt["proxy-groups"][1]["proxies"][2].as_str(), Some(NODE));
+    assert_eq!(rebuilt["proxy-groups"][3], original["proxy-groups"][3]);
+    assert_eq!(runtime["proxy-groups"][3], original["proxy-groups"][3]);
     Ok(())
 }
 
@@ -200,5 +211,51 @@ fn config_rejects_shared_or_linked_files() -> Result<()> {
     let link = dir.path().join("link.json");
     symlink(path, &link)?;
     assert!(Client::read(&link).is_err_and(|e| e.to_string() != "invalid config"));
+    Ok(())
+}
+
+#[test]
+fn startup_preference_defaults_off_and_survives_yaml_patches() -> Result<()> {
+    use crate::config::IVerge;
+    let mut verge: IVerge = serde_yaml_ng::from_str("{}")?;
+    assert!(!verge.enable_tsubasa.unwrap_or_default());
+    for enabled in [true, false] {
+        verge.patch_config(&IVerge {
+            enable_tsubasa: Some(enabled),
+            ..IVerge::default()
+        });
+        verge.patch_config(&IVerge::default());
+        verge = serde_yaml_ng::from_str(&serde_yaml_ng::to_string(&verge)?)?;
+        assert_eq!(verge.enable_tsubasa, Some(enabled));
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn missing_files_abort_before_reloading_core() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let paths = super::Paths {
+        config: dir.path().join("client.json"),
+        client: dir.path().join("yamabiko.exe"),
+    };
+    assert_eq!(
+        super::launch(Ok(paths.clone())).await.err(),
+        Some("missing client configuration")
+    );
+    std::fs::write(&paths.config, "{}")?;
+    assert_eq!(
+        super::launch(Ok(paths)).await.err(),
+        Some("missing or invalid yamabiko executable")
+    );
+    Ok(())
+}
+
+#[test]
+fn repeated_start_preserves_the_original_cancel_channel() -> Result<()> {
+    let (send, mut recv) = tokio::sync::oneshot::channel();
+    let mut control = Some(send);
+    super::start(&mut control);
+    assert!(control.is_some_and(|cancel| cancel.send(()).is_ok()));
+    recv.try_recv()?;
     Ok(())
 }

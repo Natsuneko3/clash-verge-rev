@@ -71,6 +71,9 @@ pub struct IVerge {
 
     pub enable_auto_launch: Option<bool>,
 
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enable_tsubasa: Option<bool>,
+
     pub enable_silent_start: Option<bool>,
 
     pub enable_system_proxy: Option<bool>,
@@ -365,6 +368,7 @@ impl IVerge {
             sysproxy_tray_icon: Some(false),
             tun_tray_icon: Some(false),
             enable_auto_launch: Some(false),
+            enable_tsubasa: Some(false),
             enable_silent_start: Some(false),
             enable_hover_jump_navigator: Some(true),
             hover_jump_navigator_delay: Some(280),
@@ -452,6 +456,7 @@ impl IVerge {
             self.tailscale = Some(settings);
         }
         patch_opt_field!(self, patch, enable_auto_launch);
+        patch_opt_field!(self, patch, enable_tsubasa);
         patch_opt_field!(self, patch, enable_silent_start);
         patch_opt_field!(self, patch, enable_hover_jump_navigator);
         patch_opt_field!(self, patch, hover_jump_navigator_delay);

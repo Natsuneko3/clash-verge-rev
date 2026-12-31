@@ -86,6 +86,7 @@ verge_registry! {
     enable_tun_mode => Tun;
     tailscale => [ClashConfig];
     enable_auto_launch => [Autostart];
+    enable_tsubasa => NoEffect;
     enable_silent_start => NoEffect;
     enable_system_proxy => [SystemProxy, TrayMenu, TrayTooltip, TrayIcon];
     enable_proxy_guard => [SystemProxy];

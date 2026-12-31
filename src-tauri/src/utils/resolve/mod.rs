@@ -76,7 +76,9 @@ async fn resolve_setup() {
     crate::core::network_watch::start();
 
     let core_init = AsyncHandler::spawn(|| async {
-        init_core_manager().await;
+        if init_core_manager().await {
+            AsyncHandler::spawn(feat::tsubasa::restore);
+        }
     });
 
     init_silent_updater();

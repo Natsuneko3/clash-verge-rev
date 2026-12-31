@@ -415,6 +415,7 @@ export type IVerge_Deserialize = {
   enable_tun_mode?: boolean | null
   tailscale?: TailscaleSettings_Deserialize | null
   enable_auto_launch?: boolean | null
+  enable_tsubasa?: boolean | null
   enable_silent_start?: boolean | null
   enable_system_proxy?: boolean | null
   enable_proxy_guard?: boolean | null
@@ -502,6 +503,7 @@ export type IVerge_Serialize = {
   enable_tun_mode: boolean | null
   tailscale?: TailscaleSettings_Serialize
   enable_auto_launch: boolean | null
+  enable_tsubasa?: boolean
   enable_silent_start: boolean | null
   enable_system_proxy: boolean | null
   enable_proxy_guard: boolean | null
