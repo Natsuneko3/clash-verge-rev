@@ -1190,6 +1190,7 @@ dependencies = [
  "open",
  "parking_lot 0.13.0",
  "quick-xml 0.43.0",
+ "regex",
  "reqwest 0.13.6",
  "reqwest_dav",
  "rfd",
@@ -1236,6 +1237,7 @@ dependencies = [
  "windows-sys 0.101.0",
  "winreg 0.56.0",
  "zip",
+ "zstd",
 ]
 
 [[package]]

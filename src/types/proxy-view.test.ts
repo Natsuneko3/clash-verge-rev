@@ -97,3 +97,15 @@ it('keeps private groups out of saved chains and unresolved members', () => {
     visibleProxyView({ ...view, groups: [secret, nested] }).groups[0].members,
   ).toEqual([])
 })
+
+it('keeps the main route list private after a separate route inspection', () => {
+  const inspected = view.groups.find((item) => item.name === route.now)
+  expect(inspected?.hidden).toBe(true)
+  const main = visibleProxyView(view)
+  expect(main.groups.some((item) => item.name === inspected?.name)).toBe(false)
+  expect(main.groups[0].now).toBeUndefined()
+  expect(main.groups[0].fixed).toBeUndefined()
+  expect(main.global?.now).toBeUndefined()
+  expect(main.global?.fixed).toBeUndefined()
+  expect(route.now).toBe(inspected?.name)
+})

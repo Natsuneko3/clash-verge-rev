@@ -84,5 +84,26 @@
     "fileError": "请选择有效的客户端或私有 JSON 文件",
     "unavailable": "无法获取状态",
     "speed": "实时速率"
+  },
+  "sites": {
+    "title": "Website routes",
+    "search": "Search or paste a URL, domain or IP",
+    "estimate": "Route preview",
+    "hidden": "Hidden group",
+    "unresolved": "Endpoint unknown. Check a live connection.",
+    "unknown": "Earlier rules may depend on DNS, process, or unavailable rule data",
+    "invalid": "Enter a valid domain, IP or URL",
+    "actual": "Last observed route",
+    "all": "All",
+    "proxy": "Proxy",
+    "direct": "Direct",
+    "active": "Active",
+    "recent": "Recent",
+    "resume": "Resume",
+    "pause": "Pause",
+    "clear": "Clear recent",
+    "history": "Sites · Active / total connections · Up to 500 closed connections in memory",
+    "empty": "No matching connections",
+    "traces": "Route history"
   }
 }

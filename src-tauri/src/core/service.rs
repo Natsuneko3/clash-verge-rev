@@ -965,7 +965,7 @@ async fn sync_runtime_providers_by_service() -> Result<ProviderSync> {
                 continue;
             }
         };
-        match fetch_runtime_file(&credentials, &session, &declared.destination, file).await {
+        match fetch_runtime_file(&credentials, &session, &declared.destination, file, u64::MAX).await {
             Ok(Fetch::Complete(identity)) => fetched.push(FetchedCache {
                 declared,
                 temp,
@@ -1081,7 +1081,7 @@ async fn sync_runtime_geo(
         if let Fetch::Complete(FileIdentity {
             mtime_ns: Some(mtime_ns),
             ..
-        }) = fetch_runtime_file(credentials, session, asset, file).await?
+        }) = fetch_runtime_file(credentials, session, asset, file, u64::MAX).await?
         {
             // Matching the runtime copy's time lets the service skip copying these bytes straight back.
             std::fs::File::options()
@@ -1158,12 +1158,28 @@ enum Fetch {
     SessionLost,
 }
 
+pub(crate) async fn read_rule_cache(name: &str) -> Result<Vec<u8>> {
+    let runtime = Config::runtime().await;
+    let declared = applied_remote_providers(&runtime, &dirs::app_home_dir()?)?
+        .into_iter()
+        .find(|item| item.section == "rule-providers" && item.name == name)
+        .context("No applied rule provider")?;
+    let credentials = current_owner_credentials()?;
+    let session = active_service_session()?;
+    let mut bytes = Vec::new();
+    let writer = tokio::io::BufWriter::new(&mut bytes);
+    let result = fetch_runtime_file(&credentials, &session, &declared.destination, writer, 16 * 1024 * 1024).await?;
+    anyhow::ensure!(matches!(result, Fetch::Complete(_)), "Rule cache unavailable");
+    Ok(bytes)
+}
+
 // mihomo rewrites caches in place; reject changing or recently modified files.
 async fn fetch_runtime_file(
     credentials: &OwnerCredentials,
     session: &OwnerSessionProof,
     destination: &str,
-    mut file: tokio::fs::File,
+    mut file: impl tokio::io::AsyncWrite + Unpin,
+    limit: u64,
 ) -> Result<Fetch> {
     use tokio::io::AsyncWriteExt as _;
 
@@ -1180,6 +1196,7 @@ async fn fetch_runtime_file(
         let RuntimeFileOutcome::Chunk { hex, len, mtime_ns } = chunk else {
             return Ok(Fetch::NotReady);
         };
+        anyhow::ensure!(len <= limit, "Runtime file exceeds size limit");
         let identity = FileIdentity { len, mtime_ns };
         match read.observe(identity, constants::timing::RUNTIME_PROVIDER_SETTLE, now_ns) {
             ChunkAction::NotReady => return Ok(Fetch::NotReady),

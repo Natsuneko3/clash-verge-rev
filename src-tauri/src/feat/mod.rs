@@ -11,6 +11,7 @@ mod profile;
 mod proxy;
 mod proxy_chain;
 pub(crate) mod proxy_view;
+pub(crate) mod site_route;
 mod subscription;
 pub(crate) mod tsubasa;
 mod tun;

@@ -78,6 +78,8 @@ sysproxy = { git = "https://github.com/clash-verge-rev/sysproxy-rs.git", rev = "
 ] }
 network-interface = { version = "2.0.5", features = ["serde"] }
 ipnet = { workspace = true }
+regex = "1.13.1"
+zstd = "0.14.4"
 sha2 = { workspace = true }
 tauri-plugin-shell = "2.6.0"
 tauri-plugin-opener = "2.7.3"

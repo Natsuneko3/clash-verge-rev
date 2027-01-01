@@ -525,3 +525,120 @@
     overflow-wrap: anywhere;
   }
 }
+
+.site-page {
+  margin-inline: auto;
+  max-width: 800px;
+  padding: 0 var(--page-inset) 28px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  h1 {
+    font-size: 22px;
+    margin: 0 0 14px;
+  }
+  small {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  button, input {
+    color: inherit;
+    font: inherit;
+    border: none;
+    background: transparent;
+    min-width: 0;
+  }
+  button, summary {
+    cursor: pointer;
+    color: var(--ink);
+  }
+  button:disabled {
+    cursor: default;
+    color: var(--text-secondary);
+  }
+  button:hover:enabled, summary:hover {
+    text-decoration: underline;
+  }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: var(--hairline);
+    border-radius: 12px;
+    font-size: 16px;
+    scroll-margin-top: 18px;
+  }
+  article {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 105px;
+  }
+  article, section {
+    padding-block: 14px;
+  }
+  article + article, section + section {
+    border-top: 1px solid var(--hairline);
+  }
+  summary {
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  details .site-trace {
+    border-inline-start: 2px solid var(--hairline);
+    padding-inline-start: 12px;
+    margin-top: 10px;
+  }
+}
+.site-panel {
+  margin-top: 8px;
+  background: var(--surface);
+  border-radius: var(--group-radius);
+  padding: 4px 16px;
+  > input, > small {
+    display: block;
+    margin-block: 10px;
+  }
+}
+.site-host, .site-actions, .site-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.site-page .site-host {
+  text-align: start;
+  justify-content: space-between;
+  font-weight: 600;
+  padding: 0;
+  width: 100%;
+  min-height: 32px;
+  small { font-weight: 400; }
+}
+.site-actions {
+  margin: 18px 0 10px;
+  > div {
+    margin-inline-end: auto;
+    background: var(--hairline);
+    padding: 3px;
+    border-radius: 18px;
+    gap: 2px;
+  }
+  button {
+    padding: 5px 10px;
+    border-radius: 16px;
+    min-height: 32px;
+    &[aria-pressed] { color: inherit; }
+    &[aria-pressed="true"] {
+      background: var(--cap);
+      box-shadow: var(--lift);
+    }
+  }
+}
+.site-lookup, .site-trace {
+  display: grid;
+  gap: 3px;
+  strong { font-weight: 550; }
+}
+.site-lookup strong {
+  color: var(--ink);
+  font-size: 17px;
+}

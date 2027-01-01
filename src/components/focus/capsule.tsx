@@ -45,6 +45,7 @@ export function Tools() {
       <h2>{t('layout.focus.tools')}</h2>
       <div>
         {[
+          { path: '/sites', label: 'layout.sites.title' as const },
           items.connections,
           items.rules,
           items.logs,

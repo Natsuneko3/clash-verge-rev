@@ -230,6 +230,7 @@ export default function Focus() {
         )}
         <footer>
           <Link to="/profile">{current?.name || t('layout.focus.add')}</Link>
+          <Link to="/sites">{t('layout.sites.title')} ↗</Link>
           <Speed />
         </footer>
       </div>

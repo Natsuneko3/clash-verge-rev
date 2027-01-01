@@ -65,3 +65,14 @@ pub async fn tsubasa_toggle(enabled: bool) -> CmdResult<()> {
         .await
         .map_err(|_| CommandFailure::plain("TSUBASA_STATE"))
 }
+
+#[tauri::command]
+#[specta::specta]
+pub async fn lookup_site_route(host: String) -> CmdResult<crate::feat::site_route::SiteRoute> {
+    if host.is_empty() || host.len() > 253 || !host.is_ascii() {
+        return Err(CommandFailure::plain("INVALID_HOST"));
+    }
+    crate::feat::site_route::lookup(host)
+        .await
+        .map_err(|_| CommandFailure::plain("ROUTE_UNAVAILABLE"))
+}

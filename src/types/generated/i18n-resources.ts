@@ -319,6 +319,27 @@ export interface TranslationResources {
         tunOn: string
         unavailable: string
       }
+      sites: {
+        active: string
+        actual: string
+        all: string
+        clear: string
+        direct: string
+        empty: string
+        estimate: string
+        hidden: string
+        history: string
+        invalid: string
+        pause: string
+        proxy: string
+        recent: string
+        resume: string
+        search: string
+        title: string
+        traces: string
+        unknown: string
+        unresolved: string
+      }
     }
     logs: {
       actions: {

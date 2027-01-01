@@ -78,6 +78,8 @@ export const commands = {
   getRuntimeConfig: () =>
     __TAURI_INVOKE<YamlMapping | null>('get_runtime_config'),
   getProxyView: () => __TAURI_INVOKE<ProxyViewV1_Serialize>('get_proxy_view'),
+  lookupSiteRoute: (host: string) =>
+    __TAURI_INVOKE<SiteRoute_Serialize>('lookup_site_route', { host }),
   tsubasaStatus: () =>
     __TAURI_INVOKE<TsubasaStatus_Serialize>('tsubasa_status'),
   tsubasaChoose: (client: boolean) =>
@@ -1083,6 +1085,30 @@ export type SidecarFailureSnapshot_Deserialize = {
 export type SidecarFailureSnapshot_Serialize = {
   revision: number
   detail: string | null
+}
+
+export type SiteRoute = SiteRoute_Serialize | SiteRoute_Deserialize
+
+export type SiteRoute_Deserialize = {
+  mode: string
+  rule: string
+  payload: string
+  uncertain: string[]
+  chain: string[]
+  resolved: boolean
+  delay?: number | null
+  hidden: boolean
+}
+
+export type SiteRoute_Serialize = {
+  mode: string
+  rule: string
+  payload: string
+  uncertain: string[]
+  chain: string[]
+  resolved: boolean
+  delay: number | null
+  hidden: boolean
 }
 
 export type SystemInfo = {

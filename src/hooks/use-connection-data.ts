@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import { type ConnectionFrame, MihomoWebSocket } from 'tauri-plugin-mihomo-api'
 
-const MAX_CLOSED_CONNS_NUM = 500
+import { appendClosed } from './connection-history'
+
 const CONNECTION_UPDATE_THROTTLE_MS = 500
 const CONNECTION_RECONNECT_DELAY_MS = 1_000
 
@@ -198,28 +199,7 @@ const mergeConnectionSnapshot = (
     }
   }
 
-  const removedConnectionCount = previousActiveById.size
-  const dropFromClosed = Math.max(
-    0,
-    previousClosed.length + removedConnectionCount - MAX_CLOSED_CONNS_NUM,
-  )
-  const closedConnections =
-    dropFromClosed >= previousClosed.length
-      ? []
-      : previousClosed.slice(dropFromClosed)
-
-  const keepFromRemoved = MAX_CLOSED_CONNS_NUM - closedConnections.length
-  let skipRemoved = Math.max(0, removedConnectionCount - keepFromRemoved)
-
-  for (let i = 0; i < previousActive.length; i++) {
-    const connection = previousActive[i]
-    if (!previousActiveById.has(connection.id)) continue
-    if (skipRemoved > 0) {
-      skipRemoved -= 1
-      continue
-    }
-    closedConnections.push(connection)
-  }
+  const closedConnections = appendClosed(previousClosed, previousActiveById)
 
   return {
     uploadTotal,

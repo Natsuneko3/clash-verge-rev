@@ -44,6 +44,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             cmd::change_clash_core,
             cmd::get_runtime_config,
             cmd::get_proxy_view,
+            cmd::lookup_site_route,
             cmd::tsubasa_status,
             cmd::tsubasa_choose,
             cmd::tsubasa_toggle,
